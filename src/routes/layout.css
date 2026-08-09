@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+	--font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Source Serif 4', ui-serif, Georgia, serif;
+
+	--color-surface: var(--surface);
+	--color-surface-elevated: var(--surface-elevated);
+	--color-surface-muted: var(--surface-muted);
+	--color-ink: var(--ink);
+	--color-ink-muted: var(--ink-muted);
+	--color-border: var(--border);
+	--color-accent: var(--accent);
+	--color-accent-fg: var(--accent-fg);
+	--color-accent-soft: var(--accent-soft);
+	--color-danger: var(--danger);
+	--color-danger-soft: var(--danger-soft);
+	--color-success: var(--success);
+	--color-ring: var(--ring);
+}
+
+:root {
+	color-scheme: light;
+	--surface: #f4f7f8;
+	--surface-elevated: #ffffff;
+	--surface-muted: #e7eef0;
+	--ink: #142126;
+	--ink-muted: #4d6169;
+	--border: #c9d5da;
+	--accent: #0f766e;
+	--accent-fg: #f4fffd;
+	--accent-soft: #d7f3ef;
+	--danger: #b42318;
+	--danger-soft: #fdecea;
+	--success: #067647;
+	--ring: #0f766e;
+	--hero-glow:
+		radial-gradient(1200px 500px at 10% -10%, #b7e4de 0%, transparent 55%),
+		radial-gradient(900px 420px at 90% 0%, #d7e3f4 0%, transparent 50%),
+		linear-gradient(180deg, #eef5f6 0%, #f4f7f8 55%, #f4f7f8 100%);
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--surface: #0d1417;
+	--surface-elevated: #152025;
+	--surface-muted: #1d2a30;
+	--ink: #e8f0f2;
+	--ink-muted: #9db0b8;
+	--border: #2c3c44;
+	--accent: #2dd4bf;
+	--accent-fg: #06201d;
+	--accent-soft: #12352f;
+	--danger: #f97066;
+	--danger-soft: #3b1714;
+	--success: #47cd89;
+	--ring: #2dd4bf;
+	--hero-glow:
+		radial-gradient(1000px 480px at 15% -15%, #164e48 0%, transparent 55%),
+		radial-gradient(800px 400px at 90% 0%, #1a2c44 0%, transparent 50%),
+		linear-gradient(180deg, #0f181c 0%, #0d1417 60%, #0d1417 100%);
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		@apply bg-surface font-sans text-ink antialiased;
+		min-height: 100vh;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
+	a {
+		@apply text-accent underline-offset-4 hover:underline;
+	}
+}
+
+@layer utilities {
+	.font-display {
+		font-family: var(--font-display);
+	}
+
+	.hero-atmosphere {
+		background-image: var(--hero-glow);
+	}
+}
