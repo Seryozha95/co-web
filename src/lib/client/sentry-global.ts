@@ -4,11 +4,3 @@ export type DemoSentry = {
 	captureException: (error: Error) => void;
 	captureMessage: (message: string) => void;
 };
-
-declare global {
-	interface Window {
-		__demoSentry?: DemoSentry;
-	}
-}
-
-export {};

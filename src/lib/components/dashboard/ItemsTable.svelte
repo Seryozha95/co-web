@@ -9,6 +9,12 @@
 	import Badge from '$lib/components/ui/Badge.svelte';
 	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 	import Alert from '$lib/components/ui/Alert.svelte';
+	import Table from '$lib/components/ui/Table.svelte';
+	import TableHead from '$lib/components/ui/TableHead.svelte';
+	import TableBody from '$lib/components/ui/TableBody.svelte';
+	import TableRow from '$lib/components/ui/TableRow.svelte';
+	import TableTh from '$lib/components/ui/TableTh.svelte';
+	import TableTd from '$lib/components/ui/TableTd.svelte';
 	import { formatCurrency, formatDate, formatPercent, t } from '$lib/i18n';
 
 	type Props = {
@@ -215,81 +221,70 @@
 			</div>
 		{/if}
 
-		<div class="overflow-x-auto border border-border bg-surface-elevated">
-			<table class="min-w-full text-left text-sm">
-				<thead class="bg-surface-muted text-xs tracking-wide text-ink-muted uppercase">
-					<tr>
-						{#each columns as col (col.field)}
-							<th class="px-3 py-3" scope="col" aria-sort={ariaSort(col.field)}>
-								<button
-									type="button"
-									class="font-inherit inline-flex items-center gap-1 tracking-wide text-ink-muted uppercase hover:text-ink"
-									onclick={() => toggleSort(col.field)}
-								>
-									{t(lang, col.labelKey)}
-									{#if activeSort.field === col.field}
-										<span aria-hidden="true">{activeSort.dir === 'asc' ? '↑' : '↓'}</span>
-									{/if}
-								</button>
-							</th>
-						{/each}
-					</tr>
-				</thead>
-				<tbody>
-					{#await itemsPromise}
-						{#each Array.from({ length: 8 }, (_, i) => i) as row (row)}
-							<tr class="border-t border-border">
-								{#each Array.from({ length: 8 }, (_, i) => i) as col (col)}
-									<td class="px-3 py-3"><Skeleton class="h-4 w-full" /></td>
-								{/each}
-							</tr>
-						{/each}
-					{:then result}
-						{#if result.rows.length === 0}
-							<tr>
-								<td class="px-3 py-8 text-ink-muted" colspan="8">
-									{t(lang, 'dashboard.items.empty')}
-								</td>
-							</tr>
-						{:else}
-							{#each result.rows as item (item.id)}
-								{@const status = optimistic[item.id] ?? item.status}
-								<tr class="border-t border-border" data-testid={`item-row-${item.id}`}>
-									<td class="px-3 py-3 font-medium">{item.name}</td>
-									<td class="px-3 py-3">
-										{#if canEdit}
-											<div class="min-w-40">
-												<Combobox
-													id={`status-${item.id}`}
-													label={t(lang, 'dashboard.items.editStatus')}
-													options={statusOptions}
-													value={status}
-													onChange={(next) => saveStatus(item, next)}
-												/>
-											</div>
-										{:else}
-											<Badge tone={statusTone(status)}>{t(lang, `status.${status}`)}</Badge>
-										{/if}
-									</td>
-									<td class="px-3 py-3">{t(lang, `channel.${item.channel}`)}</td>
-									<td class="px-3 py-3">{item.owner.name}</td>
-									<td class="px-3 py-3">{formatCurrency(lang, item.budget)}</td>
-									<td class="px-3 py-3">{formatCurrency(lang, item.spent)}</td>
-									<td class="px-3 py-3">{formatPercent(lang, item.ctr)}</td>
-									<td class="px-3 py-3">{formatDate(lang, item.updatedAt)}</td>
-								</tr>
+		<Table caption={t(lang, 'dashboard.items.title')}>
+			<TableHead>
+				<TableRow class="border-t-0">
+					{#each columns as col (col.field)}
+						<TableTh sorted={ariaSort(col.field)} onSort={() => toggleSort(col.field)}>
+							{t(lang, col.labelKey)}
+						</TableTh>
+					{/each}
+				</TableRow>
+			</TableHead>
+			<TableBody>
+				{#await itemsPromise}
+					{#each Array.from({ length: 8 }, (_, i) => i) as row (row)}
+						<TableRow>
+							{#each Array.from({ length: 8 }, (_, i) => i) as col (col)}
+								<TableTd><Skeleton class="h-4 w-full" /></TableTd>
 							{/each}
-						{/if}
-					{:catch}
-						<tr>
-							<td class="px-3 py-8" colspan="8">
-								<Alert tone="danger">{t(lang, 'dashboard.items.partialError')}</Alert>
-							</td>
-						</tr>
-					{/await}
-				</tbody>
-			</table>
-		</div>
+						</TableRow>
+					{/each}
+				{:then result}
+					{#if result.rows.length === 0}
+						<TableRow>
+							<TableTd class="py-8 text-ink-muted" colspan={8}>
+								{t(lang, 'dashboard.items.empty')}
+							</TableTd>
+						</TableRow>
+					{:else}
+						{#each result.rows as item (item.id)}
+							{@const status = optimistic[item.id] ?? item.status}
+							<TableRow data-testid={`item-row-${item.id}`}>
+								<TableTd class="font-medium">{item.name}</TableTd>
+								<TableTd>
+									{#if canEdit}
+										<div class="min-w-40">
+											<Combobox
+												id={`status-${item.id}`}
+												label={t(lang, 'dashboard.items.editStatus')}
+												options={statusOptions}
+												value={status}
+												onChange={(next) => saveStatus(item, next)}
+											/>
+										</div>
+									{:else}
+										<Badge tone={statusTone(status)}>{t(lang, `status.${status}`)}</Badge>
+									{/if}
+								</TableTd>
+								<TableTd>{t(lang, `channel.${item.channel}`)}</TableTd>
+								<TableTd>{item.owner.name}</TableTd>
+								<TableTd>{formatCurrency(lang, item.budget)}</TableTd>
+								<TableTd>{formatCurrency(lang, item.spent)}</TableTd>
+								<TableTd>{formatPercent(lang, item.ctr)}</TableTd>
+								<TableTd>{formatDate(lang, item.updatedAt)}</TableTd>
+							</TableRow>
+						{/each}
+					{/if}
+				{:catch}
+					<TableRow>
+						<TableTd class="py-8" colspan={8}>
+							<Alert tone="danger">{t(lang, 'dashboard.items.partialError')}</Alert>
+						</TableTd>
+					</TableRow>
+				{/await}
+			</TableBody>
+		</Table>
 
 		<nav class="mt-4 flex items-center justify-between text-sm" aria-label="Pagination">
 			{#if pageNum > 1}
