@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { Locale } from '$lib/schemas/common';
 	import type { SessionUser } from '$lib/schemas/user';
 	import { t } from '$lib/i18n';
 	import ThemeToggle from '$lib/components/ui/ThemeToggle.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 
 	type Props = {
 		lang: Locale;
@@ -11,7 +11,33 @@
 		pathWithoutLocale: string;
 	};
 
-	let { lang, user, pathWithoutLocale }: Props = $props();
+	let { lang, user: userProp, pathWithoutLocale }: Props = $props();
+
+	// Used only for Logout visibility on prerendered pages (Dashboard is always shown).
+	let user = $state<SessionUser | null>(null);
+
+	$effect(() => {
+		user = userProp;
+	});
+
+	onMount(() => {
+		let cancelled = false;
+
+		void (async () => {
+			try {
+				const res = await fetch('/api/session', { credentials: 'same-origin' });
+				if (!res.ok || cancelled) return;
+				const body = (await res.json()) as { user: SessionUser | null };
+				if (!cancelled) user = body.user;
+			} catch {
+				// Keep server-provided user if the session probe fails.
+			}
+		})();
+
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	const otherLang = $derived(lang === 'en' ? 'de' : 'en');
 	const switchHref = $derived(`/${otherLang}${pathWithoutLocale === '/' ? '' : pathWithoutLocale}`);
@@ -43,15 +69,13 @@
 			<a class="text-ink no-underline hover:text-accent" href={`/${lang}/search`}
 				>{t(lang, 'nav.search')}</a
 			>
+			<a class="text-ink no-underline hover:text-accent" href={`/${lang}/dashboard`}
+				>{t(lang, 'nav.dashboard')}</a
+			>
 			{#if user}
-				<a class="text-ink no-underline hover:text-accent" href={`/${lang}/dashboard`}
-					>{t(lang, 'nav.dashboard')}</a
-				>
 				<form method="POST" action={`/${lang}/logout`}>
 					<button type="submit" class="text-ink hover:text-accent">{t(lang, 'nav.logout')}</button>
 				</form>
-			{:else}
-				<Button href={`/${lang}/login`} variant="secondary">{t(lang, 'nav.login')}</Button>
 			{/if}
 			<a
 				class="rounded-md border border-border px-2 py-1 text-xs tracking-wide text-ink uppercase no-underline"
