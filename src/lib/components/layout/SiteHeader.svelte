@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { Locale } from '$lib/schemas/common';
 	import type { SessionUser } from '$lib/schemas/user';
 	import { t } from '$lib/i18n';
@@ -11,7 +12,33 @@
 		pathWithoutLocale: string;
 	};
 
-	let { lang, user, pathWithoutLocale }: Props = $props();
+	let { lang, user: userProp, pathWithoutLocale }: Props = $props();
+
+	// Prerendered pages bake `user: null` at build time — keep a live session copy.
+	let user = $state<SessionUser | null>(null);
+
+	$effect(() => {
+		user = userProp;
+	});
+
+	onMount(() => {
+		let cancelled = false;
+
+		void (async () => {
+			try {
+				const res = await fetch('/api/session', { credentials: 'same-origin' });
+				if (!res.ok || cancelled) return;
+				const body = (await res.json()) as { user: SessionUser | null };
+				if (!cancelled) user = body.user;
+			} catch {
+				// Keep server-provided user if the session probe fails.
+			}
+		})();
+
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	const otherLang = $derived(lang === 'en' ? 'de' : 'en');
 	const switchHref = $derived(`/${otherLang}${pathWithoutLocale === '/' ? '' : pathWithoutLocale}`);

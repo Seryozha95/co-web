@@ -34,14 +34,15 @@ Set `SESSION_SECRET` in production (see `.env.example`).
 
 ### Rendering & runtime
 
-| Route                                   | Rendering       | Runtime    | Why                                  |
-| --------------------------------------- | --------------- | ---------- | ------------------------------------ |
-| `/[lang]` home                          | SSG             | Edge       | Static marketing HTML, low TTFB      |
-| `/[lang]/blog`, `/[lang]/blog/[slug]`   | SSG             | Edge       | Content is deterministic from mocks  |
-| `/[lang]/search`                        | SSR             | Edge       | Query-driven; URL is source of truth |
-| `/[lang]/login`, `/[lang]/dashboard/**` | SSR             | Node.js 22 | Cookie session + mutable item store  |
-| `/api/og/[slug]`                        | Prerendered PNG | Node.js 22 | Satori + sharp at build time         |
-| `/api/beacon`                           | SSR             | Node.js 22 | RUM / error sink                     |
+| Route          | Rendering | Runtime | Why                                   |
+| -------------- | --------- | ------- | ------------------------------------- |
+| `/[lang]` home | SSR       | Edge    | Auth header needs per-request session |
+
+| `/[lang]/blog`, `/[lang]/blog/[slug]` | SSG | Edge | Content is deterministic from mocks |
+| `/[lang]/search` | SSR | Edge | Query-driven; URL is source of truth |
+| `/[lang]/login`, `/[lang]/dashboard/**` | SSR | Node.js 22 | Cookie session + mutable item store |
+| `/api/og/[slug]` | Prerendered PNG | Node.js 22 | Satori + sharp at build time |
+| `/api/beacon` | SSR | Node.js 22 | RUM / error sink |
 
 “ISR” in this codebase maps to **prerendered public pages** plus `invalidateAll()` after dashboard writes (no Next-style revalidation API).
 

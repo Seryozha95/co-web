@@ -3,7 +3,8 @@ import { buildPageMeta, organizationJsonLd } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
 import { publicRuntime } from '$lib/vercel/public-runtime';
 
-export const prerender = true;
+// SSR (not prerender): home shares the auth header; static HTML would bake user=null.
+export const prerender = false;
 export const config = publicRuntime;
 
 export const load: PageServerLoad = async ({ parent, url }) => {
