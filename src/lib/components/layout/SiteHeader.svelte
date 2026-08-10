@@ -14,7 +14,7 @@
 
 	let { lang, user: userProp, pathWithoutLocale }: Props = $props();
 
-	// Prerendered pages bake `user: null` at build time — keep a live session copy.
+	// Used only for Logout visibility on prerendered pages (Dashboard is always shown).
 	let user = $state<SessionUser | null>(null);
 
 	$effect(() => {
@@ -70,15 +70,11 @@
 			<a class="text-ink no-underline hover:text-accent" href={`/${lang}/search`}
 				>{t(lang, 'nav.search')}</a
 			>
+			<Button href={`/${lang}/dashboard`} variant="secondary">{t(lang, 'nav.dashboard')}</Button>
 			{#if user}
-				<a class="text-ink no-underline hover:text-accent" href={`/${lang}/dashboard`}
-					>{t(lang, 'nav.dashboard')}</a
-				>
 				<form method="POST" action={`/${lang}/logout`}>
 					<button type="submit" class="text-ink hover:text-accent">{t(lang, 'nav.logout')}</button>
 				</form>
-			{:else}
-				<Button href={`/${lang}/login`} variant="secondary">{t(lang, 'nav.login')}</Button>
 			{/if}
 			<a
 				class="rounded-md border border-border px-2 py-1 text-xs tracking-wide text-ink uppercase no-underline"
