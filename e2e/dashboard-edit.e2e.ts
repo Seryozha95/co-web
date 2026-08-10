@@ -27,7 +27,9 @@ test('login and edit status optimistically', async ({ page }) => {
 	await expect(listbox).toBeVisible();
 	await listbox.getByRole('option').nth(1).click();
 
-	await expect(page.getByText(/saved|gespeichert/i)).toBeVisible({
+	await expect(
+		page.getByRole('status').filter({ hasText: /status updated|status aktualisiert/i })
+	).toBeVisible({
 		timeout: 10_000
 	});
 });
