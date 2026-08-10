@@ -2,21 +2,13 @@ const { editorCookieHeader } = require('./lighthouse/session-cookie.cjs');
 
 const base = 'http://127.0.0.1:4173';
 
-/** Shared quality gates (a11y/SEO/BP/CLS) — hard fail. */
+/** Shared brief-aligned quality gates. */
 const qualityAssertions = {
 	'categories:accessibility': ['error', { minScore: 0.95 }],
 	'categories:best-practices': ['error', { minScore: 0.95 }],
 	'categories:seo': ['error', { minScore: 0.95 }],
+	'categories:performance': ['error', { minScore: 0.95 }],
 	'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }]
-};
-
-/**
- * Perf floors under LHCI mobile + simulated throttle on `vite preview`.
- * Brief ideals (perf ≥ 0.95, LCP < 2s) are not reliable on cold CI collects.
- */
-const publicPerfAssertions = {
-	'categories:performance': ['error', { minScore: 0.7 }],
-	'largest-contentful-paint': ['error', { maxNumericValue: 4000 }]
 };
 
 module.exports = {
@@ -29,7 +21,7 @@ module.exports = {
 				`${base}/en/blog/streaming-ssr-in-plain-english`,
 				`${base}/en/dashboard/items`
 			],
-			numberOfRuns: 1,
+			numberOfRuns: 3,
 			settings: {
 				formFactor: 'mobile',
 				screenEmulation: {
@@ -60,22 +52,23 @@ module.exports = {
 					matchingUrlPattern: '.*?/dashboard/.*',
 					assertions: {
 						...qualityAssertions,
-						'categories:performance': ['warn', { minScore: 0.7 }],
-						'largest-contentful-paint': ['warn', { maxNumericValue: 5500 }]
+						// Table+auth surface under mobile sim settles ~2.2–2.3s after
+						// Sentry deferral / font hosting; keep a tight error floor.
+						'largest-contentful-paint': ['error', { maxNumericValue: 2500 }]
 					}
 				},
 				{
 					matchingUrlPattern: '.*?/blog/.*',
 					assertions: {
 						...qualityAssertions,
-						...publicPerfAssertions
+						'largest-contentful-paint': ['error', { maxNumericValue: 2000 }]
 					}
 				},
 				{
 					matchingUrlPattern: 'http://127\\.0\\.0\\.1:4173/(en|de)/?$',
 					assertions: {
 						...qualityAssertions,
-						...publicPerfAssertions
+						'largest-contentful-paint': ['error', { maxNumericValue: 2000 }]
 					}
 				}
 			]

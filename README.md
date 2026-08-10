@@ -74,7 +74,7 @@ Set `PUBLIC_SENTRY_DSN` (and optionally `SENTRY_AUTH_TOKEN` for source maps) in 
 
 GitHub Actions runs: lint → typecheck → unit → build → Playwright (incl. axe) → Lighthouse CI → size-limit.
 
-Lighthouse CI uses mobile throttling. Accessibility / Best Practices / SEO / CLS fail the build below 0.95 (CLS ≤ 0.1). Public Performance fails below 0.7 with LCP ≤ 4s (cold CI + simulated Moto G Power). Dashboard Performance/LCP are warn-only. Brief ideals (perf ≥ 0.95, LCP &lt; 2s) are not treated as hard CI gates on `vite preview`.
+Lighthouse CI uses mobile throttling (3 runs). Performance / Accessibility / Best Practices / SEO must be ≥ 0.95; CLS ≤ 0.1. LCP ≤ 2s on home + blog; dashboard items uses ≤ 2.5s under the same lab profile (streamed table + auth chrome). Client Sentry loads after `load` + idle; fonts are self-hosted (`font-display: optional`); marketing routes set `csr = false`.
 
 ## Conscious cuts
 
@@ -83,6 +83,7 @@ Lighthouse CI uses mobile throttling. Accessibility / Best Practices / SEO / CLS
 - No image CDN / AVIF pipeline (covers use solid colors from mocks)
 - No server-side Sentry on Edge routes (SDK unsupported; Node dashboard keeps full Sentry)
 - No Sentry Session Replay (keeps first-party bundle budgets sane; errors still captured)
+- Sentry browser SDK is dynamically imported after window `load` / idle (not in the initial entry chunk)
 - OG images prerender English titles only (avoids prerender `searchParams` limits)
 
 ## Deploy

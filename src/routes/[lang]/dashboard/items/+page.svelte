@@ -10,7 +10,7 @@
 <Seo {...data.meta} />
 
 <section class="mx-auto max-w-6xl px-4 py-10">
-	<h1 class="font-display text-4xl font-bold">{t(lang, 'dashboard.items.title')}</h1>
+	<h1 class="text-4xl font-bold tracking-tight">{t(lang, 'dashboard.items.title')}</h1>
 	<div class="mt-8">
 		<ItemsTable
 			{lang}

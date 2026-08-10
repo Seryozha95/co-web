@@ -14,7 +14,7 @@
 		class="mx-auto grid max-w-6xl gap-10 px-4 py-20 md:grid-cols-[1.2fr_0.8fr] md:items-end md:py-28"
 	>
 		<div>
-			<p class="mb-4 font-display text-5xl font-bold tracking-tight text-ink md:text-7xl">
+			<p class="mb-4 text-5xl font-bold tracking-tight text-ink md:text-7xl">
 				{t(lang, 'home.brand')}
 			</p>
 			<h1 class="max-w-xl text-2xl leading-snug font-semibold text-ink md:text-3xl">
