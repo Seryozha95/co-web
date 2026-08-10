@@ -1,11 +1,10 @@
 import { marked } from 'marked';
-import DOMPurify from 'isomorphic-dompurify';
+import xss from 'xss';
 
 marked.setOptions({ gfm: true, breaks: false });
 
+/** Edge-safe markdown → HTML (xss is pure JS; no jsdom). */
 export function renderMarkdown(source: string): string {
 	const html = marked.parse(source, { async: false }) as string;
-	return DOMPurify.sanitize(html, {
-		USE_PROFILES: { html: true }
-	});
+	return xss(html);
 }

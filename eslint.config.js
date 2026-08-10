@@ -21,7 +21,7 @@ export default defineConfig(
 			'no-undef': 'off',
 			// App uses absolute locale-prefixed paths; resolve() adds noise without base-path usage.
 			'svelte/no-navigation-without-resolve': 'off',
-			// Markdown is sanitized via DOMPurify before {@html}.
+			// Markdown is sanitized via `xss` before {@html}.
 			'svelte/no-at-html-tags': 'off',
 			// Server/query helpers use plain Sets intentionally.
 			'svelte/prefer-svelte-reactivity': 'off',
