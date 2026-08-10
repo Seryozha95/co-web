@@ -1,3 +1,4 @@
+import { sentrySvelteKit } from '@sentry/sveltekit';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-vercel';
@@ -5,13 +6,26 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [
+		sentrySvelteKit({
+			org: 'seryozha95',
+			project: 'javascript-sveltekit',
+			adapter: 'vercel'
+		}),
 		tailwindcss(),
 		sveltekit({
 			compilerOptions: {
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			experimental: {
+				instrumentation: {
+					server: true
+				},
+				tracing: {
+					server: true
+				}
+			}
 		})
 	],
 	test: {

@@ -2,8 +2,13 @@
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import RUM from '$lib/components/layout/RUM.svelte';
+	import { Sentry } from '$lib/client/sentry-stub';
 
 	let { children } = $props();
+
+	function onBoundaryError(error: unknown) {
+		Sentry.captureException(error, { source: 'svelte:boundary' });
+	}
 </script>
 
 <svelte:head>
@@ -11,4 +16,14 @@
 </svelte:head>
 
 <RUM />
-{@render children()}
+<svelte:boundary onerror={onBoundaryError}>
+	{@render children()}
+	{#snippet failed(error)}
+		<section class="mx-auto max-w-xl px-4 py-24 text-center">
+			<h1 class="font-display text-3xl font-bold">Something went wrong</h1>
+			<p class="mt-3 text-ink-muted">
+				{error instanceof Error ? error.message : 'Unexpected client error'}
+			</p>
+		</section>
+	{/snippet}
+</svelte:boundary>

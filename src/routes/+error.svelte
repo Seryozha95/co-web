@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import Button from '$lib/components/ui/Button.svelte';
+	import { Sentry } from '$lib/client/sentry-stub';
 
 	const lang = $derived(page.params.lang === 'de' ? 'de' : 'en');
 	const title = $derived(lang === 'de' ? 'Seite nicht gefunden' : 'Page not found');
@@ -10,6 +12,17 @@
 			: 'That route does not exist. Try the home page or search.'
 	);
 	const home = $derived(lang === 'de' ? 'Zur Startseite' : 'Back home');
+
+	$effect(() => {
+		if (!browser) return;
+		const message = page.error?.message ?? `HTTP ${page.status}`;
+		// Avoid noisy beacons for expected 404 navigation.
+		if (page.status === 404) return;
+		Sentry.captureException(message, {
+			source: '+error.svelte',
+			status: page.status
+		});
+	});
 </script>
 
 <section class="mx-auto max-w-xl px-4 py-24 text-center">

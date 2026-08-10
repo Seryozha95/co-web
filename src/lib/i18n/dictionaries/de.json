@@ -83,6 +83,8 @@
 	"dashboard.items.rolledBack": "Update fehlgeschlagen. Änderungen wurden zurückgesetzt.",
 	"dashboard.overview.body": "Kampagnen mit serverseitigen Filtern, gestreamten Zeilen und rollenbasierten Edits verwalten.",
 	"dashboard.overview.cta": "Kampagnen öffnen",
+	"dashboard.overview.sentryTest": "Sentry-Fehler simulieren",
+	"dashboard.overview.sentryTestSent": "Testfehler an Sentry gesendet",
 	"status.draft": "Entwurf",
 	"status.scheduled": "Geplant",
 	"status.active": "Aktiv",
