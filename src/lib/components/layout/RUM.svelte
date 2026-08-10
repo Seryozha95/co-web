@@ -1,39 +1,36 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { sendBeaconPayload } from '$lib/client/beacon';
+	import { Sentry } from '$lib/client/sentry-stub';
 
 	onMount(async () => {
+		// Errors always report; vitals are sampled.
+		window.addEventListener('error', (event) => {
+			const err =
+				event.error instanceof Error ? event.error : new Error(event.message || 'Window error');
+			Sentry.captureException(err, { source: 'window.error' });
+		});
+		window.addEventListener('unhandledrejection', (event) => {
+			const err = event.reason instanceof Error ? event.reason : new Error(String(event.reason));
+			Sentry.captureException(err, { source: 'unhandledrejection' });
+		});
+
 		if (Math.random() > 0.2) return;
-		const { onCLS, onINP, onLCP } = await import('web-vitals');
+
+		const { onCLS, onINP, onLCP, onTTFB } = await import('web-vitals');
 		const send = (metric: { name: string; value: number; id: string }) => {
-			const body = JSON.stringify({
+			sendBeaconPayload({
 				type: 'web-vital',
 				name: metric.name,
 				value: metric.value,
 				id: metric.id,
 				path: location.pathname
 			});
-			if (navigator.sendBeacon) {
-				navigator.sendBeacon('/api/beacon', body);
-			} else {
-				fetch('/api/beacon', {
-					method: 'POST',
-					headers: { 'content-type': 'application/json' },
-					body,
-					keepalive: true
-				});
-			}
 		};
+
 		onCLS(send);
 		onINP(send);
 		onLCP(send);
-
-		window.addEventListener('error', (event) => {
-			const payload = JSON.stringify({
-				type: 'error',
-				message: event.message,
-				path: location.pathname
-			});
-			navigator.sendBeacon?.('/api/beacon', payload);
-		});
+		onTTFB(send);
 	});
 </script>

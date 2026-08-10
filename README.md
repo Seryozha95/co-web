@@ -61,7 +61,15 @@ Semantic CSS variables (`--surface`, `--accent`, …) with light/dark themes. Pr
 
 ### Observability
 
-`web-vitals` (sampled) and client errors post to `/api/beacon`.
+`web-vitals` (sampled) and client errors post to `/api/beacon`. Production error monitoring uses `@sentry/sveltekit` (`PUBLIC_SENTRY_DSN`).
+
+Public routes stay on **Vercel Edge**. `@sentry/sveltekit` cannot appear in Edge bundles (Vercel deploy rejects it), so:
+
+- `sentrySvelteKit({ autoInstrument: false })` — avoids wrapping every `load` with Sentry
+- server Sentry is initialized only from Node routes via `ensureServerSentry()`
+- client Sentry runs from `hooks.client.ts` (exposed on `window` for app reporters)
+
+Set `PUBLIC_SENTRY_DSN` (and optionally `SENTRY_AUTH_TOKEN` for source maps) in Vercel env.
 
 ## CI
 
@@ -72,6 +80,8 @@ GitHub Actions runs: lint → typecheck → unit → build → Playwright (incl.
 - No service worker / offline shell
 - No View Transitions API
 - No image CDN / AVIF pipeline (covers use solid colors from mocks)
+- No server-side Sentry on Edge routes (SDK unsupported; Node dashboard keeps full Sentry)
+- No Sentry Session Replay (keeps first-party bundle budgets sane; errors still captured)
 - OG images prerender English titles only (avoids prerender `searchParams` limits)
 
 ## Deploy

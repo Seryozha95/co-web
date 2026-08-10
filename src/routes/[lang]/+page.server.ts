@@ -1,9 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { buildPageMeta, organizationJsonLd } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
+import { publicRuntime } from '$lib/vercel/public-runtime';
 
 export const prerender = true;
-export const config = { runtime: 'edge' };
+export const config = publicRuntime;
 
 export const load: PageServerLoad = async ({ parent, url }) => {
 	const { lang } = await parent();

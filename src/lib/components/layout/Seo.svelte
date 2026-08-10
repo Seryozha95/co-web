@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { JsonLd } from '$lib/utils/jsonld';
+
 	type Props = {
 		title: string;
 		description: string;
@@ -7,7 +9,7 @@
 		type?: string;
 		hreflang: { en: string; de: string; xDefault: string };
 		siteName: string;
-		jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+		jsonLd?: JsonLd;
 	};
 
 	let {

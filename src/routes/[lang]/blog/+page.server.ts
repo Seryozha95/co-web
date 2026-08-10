@@ -3,9 +3,10 @@ import type { PageServerLoad } from './$types';
 import { posts } from '$lib/server/data';
 import { buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
+import { publicRuntime } from '$lib/vercel/public-runtime';
 
 export const prerender = true;
-export const config = { runtime: 'edge' };
+export const config = publicRuntime;
 
 const PAGE_SIZE = 6;
 

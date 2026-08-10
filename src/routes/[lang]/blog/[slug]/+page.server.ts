@@ -5,9 +5,10 @@ import { locales } from '$lib/schemas/common';
 import { renderMarkdown } from '$lib/utils/markdown';
 import { articleJsonLd, breadcrumbJsonLd, buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
+import { publicRuntime } from '$lib/vercel/public-runtime';
 
 export const prerender = true;
-export const config = { runtime: 'edge' };
+export const config = publicRuntime;
 
 export const entries: EntryGenerator = () =>
 	locales.flatMap((lang) => posts.map((p) => ({ lang, slug: p.slug })));

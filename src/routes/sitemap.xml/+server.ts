@@ -1,9 +1,10 @@
 import type { RequestHandler } from './$types';
 import { posts } from '$lib/server/data';
 import { locales } from '$lib/schemas/common';
+import { publicRuntime } from '$lib/vercel/public-runtime';
 
 export const prerender = true;
-export const config = { runtime: 'edge' };
+export const config = publicRuntime;
 
 export const GET: RequestHandler = async ({ url }) => {
 	const paths = ['', '/blog', '/search', '/login'];

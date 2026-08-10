@@ -83,6 +83,8 @@
 	"dashboard.items.rolledBack": "Update failed. Changes were reverted.",
 	"dashboard.overview.body": "Manage campaign performance with server-side filters, streamed rows, and role-aware edits.",
 	"dashboard.overview.cta": "Open campaigns",
+	"dashboard.overview.sentryTest": "Simulate Sentry error",
+	"dashboard.overview.sentryTestSent": "Test error sent to Sentry",
 	"status.draft": "Draft",
 	"status.scheduled": "Scheduled",
 	"status.active": "Active",
