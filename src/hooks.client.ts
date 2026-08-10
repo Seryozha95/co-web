@@ -4,10 +4,7 @@ import { isSentryEnabled, sentryPublicConfig } from '$lib/config/sentry';
 if (isSentryEnabled(sentryPublicConfig.dsn)) {
 	Sentry.init({
 		dsn: sentryPublicConfig.dsn,
-		tracesSampleRate: sentryPublicConfig.tracesSampleRate,
-		replaysSessionSampleRate: sentryPublicConfig.replaysSessionSampleRate,
-		replaysOnErrorSampleRate: sentryPublicConfig.replaysOnErrorSampleRate,
-		integrations: [Sentry.replayIntegration()]
+		tracesSampleRate: sentryPublicConfig.tracesSampleRate
 	});
 }
 

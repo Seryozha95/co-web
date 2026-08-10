@@ -75,6 +75,7 @@ GitHub Actions runs: lint → typecheck → unit → build → Playwright (incl.
 - No View Transitions API
 - No image CDN / AVIF pipeline (covers use solid colors from mocks)
 - No server-side Sentry on Edge routes (SDK unsupported; Node dashboard keeps full Sentry)
+- No Sentry Session Replay (keeps first-party bundle budgets sane; errors still captured)
 - OG images prerender English titles only (avoids prerender `searchParams` limits)
 
 ## Deploy
