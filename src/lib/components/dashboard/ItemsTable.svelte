@@ -233,10 +233,10 @@
 			</TableHead>
 			<TableBody>
 				{#await itemsPromise}
-					{#each Array.from({ length: 8 }, (_, i) => i) as row (row)}
+					{#each Array.from({ length: 3 }, (_, i) => i) as row (row)}
 						<TableRow>
 							{#each Array.from({ length: 8 }, (_, i) => i) as col (col)}
-								<TableTd><Skeleton class="h-4 w-full" /></TableTd>
+								<TableTd><Skeleton class="h-3 w-2/3" /></TableTd>
 							{/each}
 						</TableRow>
 					{/each}
