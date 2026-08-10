@@ -5,7 +5,7 @@ import { buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
 
 export const prerender = true;
-export const config = { runtime: 'edge' };
+export const config = { runtime: 'nodejs22.x' };
 
 const PAGE_SIZE = 6;
 

@@ -3,7 +3,7 @@ import { posts } from '$lib/server/data';
 import { locales } from '$lib/schemas/common';
 
 export const prerender = true;
-export const config = { runtime: 'edge' };
+export const config = { runtime: 'nodejs22.x' };
 
 export const GET: RequestHandler = async ({ url }) => {
 	const paths = ['', '/blog', '/search', '/login'];

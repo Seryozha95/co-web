@@ -5,7 +5,7 @@ import { buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
 
 export const prerender = false;
-export const config = { runtime: 'edge' };
+export const config = { runtime: 'nodejs22.x' };
 
 export const load: PageServerLoad = async ({ url, parent }) => {
 	const { lang } = await parent();

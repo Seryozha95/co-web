@@ -36,9 +36,9 @@ Set `SESSION_SECRET` in production (see `.env.example`).
 
 | Route                                   | Rendering       | Runtime    | Why                                  |
 | --------------------------------------- | --------------- | ---------- | ------------------------------------ |
-| `/[lang]` home                          | SSG             | Edge       | Static marketing HTML, low TTFB      |
-| `/[lang]/blog`, `/[lang]/blog/[slug]`   | SSG             | Edge       | Content is deterministic from mocks  |
-| `/[lang]/search`                        | SSR             | Edge       | Query-driven; URL is source of truth |
+| `/[lang]` home                          | SSG             | Node.js 22 | Static marketing HTML at build time  |
+| `/[lang]/blog`, `/[lang]/blog/[slug]`   | SSG             | Node.js 22 | Content is deterministic from mocks  |
+| `/[lang]/search`                        | SSR             | Node.js 22 | Query-driven; URL is source of truth |
 | `/[lang]/login`, `/[lang]/dashboard/**` | SSR             | Node.js 22 | Cookie session + mutable item store  |
 | `/api/og/[slug]`                        | Prerendered PNG | Node.js 22 | Satori + sharp at build time         |
 | `/api/beacon`                           | SSR             | Node.js 22 | RUM / error sink                     |
@@ -61,7 +61,9 @@ Semantic CSS variables (`--surface`, `--accent`, …) with light/dark themes. Pr
 
 ### Observability
 
-`web-vitals` (sampled) and client errors post to `/api/beacon`.
+`web-vitals` (sampled) and client errors post to `/api/beacon`. Production error monitoring uses `@sentry/sveltekit` (`PUBLIC_SENTRY_DSN`).
+
+Public routes previously used Vercel `runtime: 'edge'`, but **Sentry’s SvelteKit SDK does not support Edge** (build fails resolving `$app/stores` while bundling edge functions). Those routes now use `nodejs22.x`; prerendered marketing pages stay static HTML.
 
 ## CI
 
@@ -72,6 +74,7 @@ GitHub Actions runs: lint → typecheck → unit → build → Playwright (incl.
 - No service worker / offline shell
 - No View Transitions API
 - No image CDN / AVIF pipeline (covers use solid colors from mocks)
+- No Vercel Edge runtime (incompatible with `@sentry/sveltekit`; Node 22 + prerender instead)
 - OG images prerender English titles only (avoids prerender `searchParams` limits)
 
 ## Deploy

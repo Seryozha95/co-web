@@ -7,7 +7,7 @@ import { articleJsonLd, breadcrumbJsonLd, buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
 
 export const prerender = true;
-export const config = { runtime: 'edge' };
+export const config = { runtime: 'nodejs22.x' };
 
 export const entries: EntryGenerator = () =>
 	locales.flatMap((lang) => posts.map((p) => ({ lang, slug: p.slug })));
