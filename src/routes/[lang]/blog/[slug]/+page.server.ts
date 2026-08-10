@@ -4,10 +4,10 @@ import { getPostBySlug } from '$lib/server/data';
 import { renderMarkdown } from '$lib/utils/markdown';
 import { articleJsonLd, breadcrumbJsonLd, buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
+import { publicRuntime } from '$lib/vercel/public-runtime';
 
 export const prerender = false;
-// Markdown sanitize uses isomorphic-dompurify/jsdom — not supported on Vercel Edge.
-export const config = { runtime: 'nodejs22.x' };
+export const config = publicRuntime;
 
 export const load: PageServerLoad = async ({ params, parent, url }) => {
 	const { lang } = await parent();

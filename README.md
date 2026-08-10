@@ -37,7 +37,7 @@ Set `SESSION_SECRET` in production (see `.env.example`).
 | Route                                   | Rendering       | Runtime    | Why                                    |
 | --------------------------------------- | --------------- | ---------- | -------------------------------------- |
 | `/[lang]` home, blog index              | SSR             | Edge       | Live session in shared header (Logout) |
-| `/[lang]/blog/[slug]`                   | SSR             | Node.js 22 | Markdown sanitize needs jsdom (not Edge) |
+| `/[lang]/blog/[slug]`                   | SSR             | Edge       | Markdown via `marked` + Edge-safe `xss`  |
 | `/[lang]/search`                        | SSR             | Edge       | Query-driven; URL is source of truth   |
 | `/[lang]/login`, `/[lang]/dashboard/**` | SSR             | Node.js 22 | Cookie session + mutable item store    |
 | `/api/og/[slug]`                        | Prerendered PNG | Node.js 22 | Satori + sharp at build time           |
