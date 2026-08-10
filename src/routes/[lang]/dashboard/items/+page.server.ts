@@ -58,11 +58,6 @@ export const actions: Actions = {
 			return fail(400, { code: 'validation', message: 'validation' });
 		}
 
-		if (parsed.data.forceFail) {
-			await delay(80);
-			return fail(500, { code: 'forced', message: 'forced failure', id: parsed.data.id });
-		}
-
 		const item = getItemById(parsed.data.id);
 		if (!item) {
 			return fail(404, { code: 'not_found', message: 'not found' });

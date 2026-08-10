@@ -26,9 +26,5 @@ export type Item = z.infer<typeof ItemSchema>;
 
 export const UpdateItemStatusSchema = z.object({
 	id: z.string().min(1),
-	status: ItemStatusSchema,
-	forceFail: z
-		.union([z.literal('1'), z.literal('true'), z.literal('on'), z.boolean()])
-		.optional()
-		.transform((v) => v === true || v === '1' || v === 'true' || v === 'on')
+	status: ItemStatusSchema
 });

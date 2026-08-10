@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('login, edit status optimistically, and roll back on forced failure', async ({ page }) => {
+test('login and edit status optimistically', async ({ page }) => {
 	await page.goto('/en/login');
 	await page.getByLabel(/email/i).fill('editor@demo.test');
 	await page.getByLabel(/password/i).fill('demo1234');
@@ -22,14 +22,12 @@ test('login, edit status optimistically, and roll back on forced failure', async
 
 	await page.screenshot({ path: 'test-results/dashboard-items.png', fullPage: true });
 
-	await page.getByTestId('force-fail').check();
-
 	await statusCombobox.click();
 	const listbox = page.getByRole('listbox');
 	await expect(listbox).toBeVisible();
 	await listbox.getByRole('option').nth(1).click();
 
-	await expect(page.getByText(/update failed|reverted|zurückgesetzt/i)).toBeVisible({
+	await expect(page.getByText(/saved|gespeichert/i)).toBeVisible({
 		timeout: 10_000
 	});
 });

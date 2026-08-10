@@ -4,7 +4,7 @@
 	import type { Locale } from '$lib/schemas/common';
 	import { itemStatuses, type ItemStatus } from '$lib/schemas/common';
 	import type { Item } from '$lib/schemas/item';
-	import type { ItemsQueryResult } from '$lib/server/items/query';
+	import type { ItemsQueryResult, SortDir, SortField } from '$lib/server/items/query';
 	import Combobox from '$lib/components/ui/Combobox.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
 	import Skeleton from '$lib/components/ui/Skeleton.svelte';
@@ -25,11 +25,30 @@
 
 	let message = $state<{ tone: 'success' | 'danger' | 'info'; text: string } | null>(null);
 	let optimistic = $state<Record<string, ItemStatus>>({});
-	let forceFail = $state(false);
 
 	const statusOptions = $derived(
 		itemStatuses.map((value) => ({ value, label: t(lang, `status.${value}`) }))
 	);
+
+	const activeSort = $derived.by(() => {
+		const raw = page.url.searchParams.get('sort') ?? 'updatedAt:desc';
+		const [field, dir] = raw.split(':');
+		return {
+			field: (field || 'updatedAt') as SortField,
+			dir: (dir === 'asc' ? 'asc' : 'desc') as SortDir
+		};
+	});
+
+	const columns: { field: SortField; labelKey: string }[] = [
+		{ field: 'name', labelKey: 'dashboard.items.column.name' },
+		{ field: 'status', labelKey: 'dashboard.items.column.status' },
+		{ field: 'channel', labelKey: 'dashboard.items.column.channel' },
+		{ field: 'owner', labelKey: 'dashboard.items.column.owner' },
+		{ field: 'budget', labelKey: 'dashboard.items.column.budget' },
+		{ field: 'spent', labelKey: 'dashboard.items.column.spent' },
+		{ field: 'ctr', labelKey: 'dashboard.items.column.ctr' },
+		{ field: 'updatedAt', labelKey: 'dashboard.items.column.updated' }
+	];
 
 	function updateParam(key: string, value: string | null) {
 		const url = new URL(page.url);
@@ -40,6 +59,23 @@
 			keepFocus: true,
 			noScroll: true
 		});
+	}
+
+	function defaultDir(field: SortField): SortDir {
+		return field === 'name' || field === 'status' || field === 'channel' || field === 'owner'
+			? 'asc'
+			: 'desc';
+	}
+
+	function toggleSort(field: SortField) {
+		const dir =
+			activeSort.field === field ? (activeSort.dir === 'asc' ? 'desc' : 'asc') : defaultDir(field);
+		updateParam('sort', `${field}:${dir}`);
+	}
+
+	function ariaSort(field: SortField): 'ascending' | 'descending' | 'none' {
+		if (activeSort.field !== field) return 'none';
+		return activeSort.dir === 'asc' ? 'ascending' : 'descending';
 	}
 
 	function toggleFacet(key: 'status' | 'channel' | 'owner', value: string) {
@@ -73,7 +109,6 @@
 		const body = new FormData();
 		body.set('id', item.id);
 		body.set('status', next);
-		if (forceFail) body.set('forceFail', '1');
 
 		const res = await fetch('?/updateStatus', {
 			method: 'POST',
@@ -170,28 +205,8 @@
 	</aside>
 
 	<div>
-		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+		<div class="mb-4">
 			<p class="text-sm text-ink-muted">{t(lang, 'dashboard.items.total', { total })}</p>
-			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={forceFail} data-testid="force-fail" />
-				Force fail (E2E)
-			</label>
-			<label class="text-sm">
-				Sort
-				<select
-					aria-label="Sort campaigns"
-					class="ml-2 rounded-md border border-border bg-surface-elevated px-2 py-1"
-					value={page.url.searchParams.get('sort') ?? 'updatedAt:desc'}
-					onchange={(e) => updateParam('sort', (e.currentTarget as HTMLSelectElement).value)}
-				>
-					<option value="updatedAt:desc">Updated ↓</option>
-					<option value="updatedAt:asc">Updated ↑</option>
-					<option value="budget:desc">Budget ↓</option>
-					<option value="budget:asc">Budget ↑</option>
-					<option value="name:asc">Name A–Z</option>
-					<option value="ctr:desc">CTR ↓</option>
-				</select>
-			</label>
 		</div>
 
 		{#if message}
@@ -204,14 +219,20 @@
 			<table class="min-w-full text-left text-sm">
 				<thead class="bg-surface-muted text-xs tracking-wide text-ink-muted uppercase">
 					<tr>
-						<th class="px-3 py-3" scope="col">{t(lang, 'dashboard.items.column.name')}</th>
-						<th class="px-3 py-3" scope="col">{t(lang, 'dashboard.items.column.status')}</th>
-						<th class="px-3 py-3" scope="col">{t(lang, 'dashboard.items.column.channel')}</th>
-						<th class="px-3 py-3" scope="col">{t(lang, 'dashboard.items.column.owner')}</th>
-						<th class="px-3 py-3" scope="col">{t(lang, 'dashboard.items.column.budget')}</th>
-						<th class="px-3 py-3" scope="col">{t(lang, 'dashboard.items.column.spent')}</th>
-						<th class="px-3 py-3" scope="col">{t(lang, 'dashboard.items.column.ctr')}</th>
-						<th class="px-3 py-3" scope="col">{t(lang, 'dashboard.items.column.updated')}</th>
+						{#each columns as col (col.field)}
+							<th class="px-3 py-3" scope="col" aria-sort={ariaSort(col.field)}>
+								<button
+									type="button"
+									class="font-inherit inline-flex items-center gap-1 tracking-wide text-ink-muted uppercase hover:text-ink"
+									onclick={() => toggleSort(col.field)}
+								>
+									{t(lang, col.labelKey)}
+									{#if activeSort.field === col.field}
+										<span aria-hidden="true">{activeSort.dir === 'asc' ? '↑' : '↓'}</span>
+									{/if}
+								</button>
+							</th>
+						{/each}
 					</tr>
 				</thead>
 				<tbody>
