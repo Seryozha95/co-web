@@ -1,23 +1,17 @@
 import { browser } from '$app/environment';
 import { reportClientError } from '$lib/client/beacon';
+import type { DemoSentry } from '$lib/client/sentry-global';
 
 type CaptureContext = { source?: string; status?: number };
+type Reportable = Error | string;
 
-type SentryBrowser = {
-	withScope: (cb: (scope: { setTag: (k: string, v: string) => void }) => void) => void;
-	captureException: (error: unknown) => void;
-	captureMessage: (message: string) => void;
-};
-
-function getBrowserSentry(): SentryBrowser | undefined {
+function getBrowserSentry(): DemoSentry | undefined {
 	if (!browser) return undefined;
-	return (window as unknown as { __demoSentry?: SentryBrowser }).__demoSentry;
+	return window.__demoSentry;
 }
 
-function toError(error: unknown): Error {
-	if (error instanceof Error) return error;
-	if (typeof error === 'string') return new Error(error);
-	return new Error('Unknown client error');
+function toError(error: Reportable): Error {
+	return error instanceof Error ? error : new Error(error);
 }
 
 /**
@@ -25,7 +19,7 @@ function toError(error: unknown): Error {
  * (no `@sentry/sveltekit` import — that package must not enter Edge SSR graphs).
  */
 export const Sentry = {
-	captureException(error: unknown, context?: CaptureContext) {
+	captureException(error: Reportable, context?: CaptureContext) {
 		const err = toError(error);
 		const sdk = getBrowserSentry();
 		sdk?.withScope((scope) => {

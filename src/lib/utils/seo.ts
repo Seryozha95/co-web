@@ -1,5 +1,6 @@
 import type { Locale } from '$lib/schemas/common';
 import { alternateLanguages } from '$lib/i18n';
+import type { JsonLdObject } from '$lib/utils/jsonld';
 
 const SITE_NAME = 'Demo Co.';
 
@@ -34,7 +35,7 @@ export function buildPageMeta(opts: {
 	};
 }
 
-export function organizationJsonLd(origin: string) {
+export function organizationJsonLd(origin: string): JsonLdObject {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'Organization',
@@ -52,7 +53,7 @@ export function articleJsonLd(opts: {
 	excerpt: string;
 	publishedAt: string;
 	authorName: string;
-}) {
+}): JsonLdObject {
 	const path = `/${opts.locale}/blog/${opts.slug}`;
 	return {
 		'@context': 'https://schema.org',
@@ -69,7 +70,10 @@ export function articleJsonLd(opts: {
 	};
 }
 
-export function breadcrumbJsonLd(origin: string, items: { name: string; path: string }[]) {
+export function breadcrumbJsonLd(
+	origin: string,
+	items: { name: string; path: string }[]
+): JsonLdObject {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'BreadcrumbList',

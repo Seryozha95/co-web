@@ -14,6 +14,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 export const handleError: HandleServerError = ({ error }) => {
 	console.error(error);
-	// No `@sentry/sveltekit` import in this file — Edge cannot reference that package.
-	captureServerException(error);
+	const err = error instanceof Error ? error : new Error(String(error));
+	captureServerException(err);
 };

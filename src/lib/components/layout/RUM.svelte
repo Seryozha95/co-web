@@ -6,10 +6,13 @@
 	onMount(async () => {
 		// Errors always report; vitals are sampled.
 		window.addEventListener('error', (event) => {
-			Sentry.captureException(event.error ?? event.message, { source: 'window.error' });
+			const err =
+				event.error instanceof Error ? event.error : new Error(event.message || 'Window error');
+			Sentry.captureException(err, { source: 'window.error' });
 		});
 		window.addEventListener('unhandledrejection', (event) => {
-			Sentry.captureException(event.reason, { source: 'unhandledrejection' });
+			const err = event.reason instanceof Error ? event.reason : new Error(String(event.reason));
+			Sentry.captureException(err, { source: 'unhandledrejection' });
 		});
 
 		if (Math.random() > 0.2) return;

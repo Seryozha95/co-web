@@ -6,8 +6,9 @@
 
 	let { children } = $props();
 
-	function onBoundaryError(error: unknown) {
-		Sentry.captureException(error, { source: 'svelte:boundary' });
+	function onBoundaryError(error: Error | string) {
+		const err = error instanceof Error ? error : new Error(error);
+		Sentry.captureException(err, { source: 'svelte:boundary' });
 	}
 </script>
 
@@ -16,7 +17,11 @@
 </svelte:head>
 
 <RUM />
-<svelte:boundary onerror={onBoundaryError}>
+<svelte:boundary
+	onerror={(error) => {
+		onBoundaryError(error instanceof Error ? error : String(error));
+	}}
+>
 	{@render children()}
 	{#snippet failed(error)}
 		<section class="mx-auto max-w-xl px-4 py-24 text-center">

@@ -1,14 +1,27 @@
 <script lang="ts">
-	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
 
 	type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
-	type Props = HTMLButtonAttributes & {
+	type Shared = {
 		variant?: Variant;
-		href?: string;
+		class?: string;
 		children: Snippet;
 	};
+
+	type ButtonAsLink = Shared &
+		Omit<HTMLAnchorAttributes, 'class' | 'children'> & {
+			href: string;
+			type?: never;
+		};
+
+	type ButtonAsButton = Shared &
+		Omit<HTMLButtonAttributes, 'class' | 'children'> & {
+			href?: undefined;
+		};
+
+	type Props = ButtonAsLink | ButtonAsButton;
 
 	let {
 		variant = 'primary',
@@ -35,11 +48,11 @@
 </script>
 
 {#if href}
-	<a {href} class={classes} {...rest as Record<string, unknown>}>
+	<a {href} class={classes} {...rest as HTMLAnchorAttributes}>
 		{@render children()}
 	</a>
 {:else}
-	<button {type} class={classes} {...rest}>
+	<button {type} class={classes} {...rest as HTMLButtonAttributes}>
 		{@render children()}
 	</button>
 {/if}
