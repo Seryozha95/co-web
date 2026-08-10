@@ -39,6 +39,13 @@ export default defineConfig(
 		}
 	},
 	{
+		// CommonJS tooling configs (LHCI, etc.) must use require/module.exports.
+		files: ['**/*.cjs'],
+		rules: {
+			'@typescript-eslint/no-require-imports': 'off'
+		}
+	},
+	{
 		ignores: ['scripts/**', '.vercel/**', 'e2e/__snapshots__/**']
 	}
 );
