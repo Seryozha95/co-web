@@ -47,21 +47,27 @@ module.exports = {
 			}
 		},
 		assert: {
-			// URL-specific floors: CI mobile+throttle can't hit the brief's ideal LCP<2s /
-			// perf≥0.95 on every surface (dashboard streams + auth chrome). Keep a11y/SEO/BP hard.
+			// Patterns must not overlap — LHCI merges every matching matrix row.
 			assertMatrix: [
 				{
-					matchingUrlPattern: '.*/dashboard/.*',
+					matchingUrlPattern: '.*?/dashboard/.*',
 					assertions: {
 						...qualityAssertions,
 						'categories:performance': ['warn', { minScore: 0.7 }],
-						'largest-contentful-paint': ['warn', { maxNumericValue: 5000 }],
-						// Ideal brief target — warn only under lab throttling.
-						'first-contentful-paint': ['warn', { maxNumericValue: 2000 }]
+						'largest-contentful-paint': ['warn', { maxNumericValue: 5000 }]
 					}
 				},
 				{
-					matchingUrlPattern: '.*',
+					matchingUrlPattern: '.*?/blog/.*',
+					assertions: {
+						...qualityAssertions,
+						'categories:performance': ['error', { minScore: 0.9 }],
+						'largest-contentful-paint': ['error', { maxNumericValue: 3000 }]
+					}
+				},
+				{
+					// Home only (`/en` or `/de`), not nested routes.
+					matchingUrlPattern: 'http://127\\.0\\.0\\.1:4173/(en|de)/?$',
 					assertions: {
 						...qualityAssertions,
 						'categories:performance': ['error', { minScore: 0.9 }],
