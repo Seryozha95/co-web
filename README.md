@@ -34,14 +34,14 @@ Set `SESSION_SECRET` in production (see `.env.example`).
 
 ### Rendering & runtime
 
-| Route                                   | Rendering       | Runtime    | Why                                    |
-| --------------------------------------- | --------------- | ---------- | -------------------------------------- |
-| `/[lang]` home, blog index              | SSR             | Edge       | Live session in shared header (Logout) |
-| `/[lang]/blog/[slug]`                   | SSR             | Edge       | Markdown via `marked` + Edge-safe `xss`  |
-| `/[lang]/search`                        | SSR             | Edge       | Query-driven; URL is source of truth   |
-| `/[lang]/login`, `/[lang]/dashboard/**` | SSR             | Node.js 22 | Cookie session + mutable item store    |
-| `/api/og/[slug]`                        | Prerendered PNG | Node.js 22 | Satori + sharp at build time           |
-| `/api/beacon`                           | SSR             | Node.js 22 | RUM / error sink                       |
+| Route                                   | Rendering       | Runtime    | Why                                     |
+| --------------------------------------- | --------------- | ---------- | --------------------------------------- |
+| `/[lang]` home, blog index              | SSR             | Edge       | Live session in shared header (Logout)  |
+| `/[lang]/blog/[slug]`                   | SSR             | Edge       | Markdown via `marked` + Edge-safe `xss` |
+| `/[lang]/search`                        | SSR             | Edge       | Query-driven; URL is source of truth    |
+| `/[lang]/login`, `/[lang]/dashboard/**` | SSR             | Node.js 22 | Cookie session + mutable item store     |
+| `/api/og/[slug]`                        | Prerendered PNG | Node.js 22 | Satori + sharp at build time            |
+| `/api/beacon`                           | SSR             | Node.js 22 | RUM / error sink                        |
 
 “ISR” in this codebase maps to **Edge SSR for marketing pages** (so auth chrome is request-aware) plus `invalidateAll()` after dashboard writes (no Next-style revalidation API).
 
