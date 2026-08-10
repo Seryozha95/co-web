@@ -61,30 +61,20 @@ Semantic CSS variables (`--surface`, `--accent`, …) with light/dark themes. Pr
 
 ### Observability
 
-`web-vitals` (sampled) and client errors post to `/api/beacon`. Production error monitoring uses `@sentry/sveltekit` (`PUBLIC_SENTRY_DSN`).
-
-Public routes stay on **Vercel Edge**. `@sentry/sveltekit` cannot appear in Edge bundles (Vercel deploy rejects it), so:
-
-- `sentrySvelteKit({ autoInstrument: false })` — avoids wrapping every `load` with Sentry
-- server Sentry is initialized only from Node routes via `ensureServerSentry()`
-- client Sentry runs from `hooks.client.ts` (exposed on `window` for app reporters)
-
-Set `PUBLIC_SENTRY_DSN` (and optionally `SENTRY_AUTH_TOKEN` for source maps) in Vercel env.
+`web-vitals` (sampled) and client errors post to `/api/beacon`. Sentry (`PUBLIC_SENTRY_DSN`) is Node-only on the server (`ensureServerSentry`) and dynamically imported on the client after `load` / idle so it stays off Edge and off the critical path. Optional `SENTRY_AUTH_TOKEN` for source maps.
 
 ## CI
 
 GitHub Actions runs: lint → typecheck → unit → build → Playwright (incl. axe) → Lighthouse CI → size-limit.
 
-Lighthouse CI uses mobile throttling (3 runs). Performance / Accessibility / Best Practices / SEO must be ≥ 0.95; CLS ≤ 0.1. LCP ≤ 2s on home + blog; dashboard items uses ≤ 2.5s under the same lab profile (streamed table + auth chrome). Client Sentry loads after `load` + idle; fonts are self-hosted (`font-display: optional`); marketing routes set `csr = false`.
+Lighthouse CI uses mobile throttling (3 runs). Performance / Accessibility / Best Practices / SEO must be ≥ 0.95; CLS ≤ 0.1. LCP ≤ 2s on home + blog; dashboard items ≤ 2.5s (streamed table + auth chrome). Fonts are self-hosted (`font-display: optional`); marketing routes set `csr = false`.
 
 ## Conscious cuts
 
 - No service worker / offline shell
 - No View Transitions API
 - No image CDN / AVIF pipeline (covers use solid colors from mocks)
-- No server-side Sentry on Edge routes (SDK unsupported; Node dashboard keeps full Sentry)
 - No Sentry Session Replay (keeps first-party bundle budgets sane; errors still captured)
-- Sentry browser SDK is dynamically imported after window `load` / idle (not in the initial entry chunk)
 - OG images prerender English titles only (avoids prerender `searchParams` limits)
 
 ## Deploy
@@ -99,4 +89,4 @@ Live URL: [https://co-web-dun.vercel.app](https://co-web-dun.vercel.app) (Vercel
 
 ## Time spent
 
-Approximately one focused implementation pass covering scaffold through CI-ready app (estimate ~10–14 hours equivalent of senior take-home scope).
+~10 hours.
