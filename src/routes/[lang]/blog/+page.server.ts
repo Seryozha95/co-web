@@ -1,20 +1,17 @@
-import { building } from '$app/environment';
 import type { PageServerLoad } from './$types';
 import { posts } from '$lib/server/data';
 import { buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
 import { publicRuntime } from '$lib/vercel/public-runtime';
 
-export const prerender = true;
+export const prerender = false;
 export const config = publicRuntime;
 
 const PAGE_SIZE = 6;
 
 export const load: PageServerLoad = async ({ url, parent }) => {
 	const { lang } = await parent();
-	// searchParams unavailable while prerendering — bake page 1 at build time.
-	const pageParam = building ? '1' : (url.searchParams.get('page') ?? '1');
-	const page = Math.max(1, Number(pageParam) || 1);
+	const page = Math.max(1, Number(url.searchParams.get('page') ?? '1') || 1);
 	const sorted = [...posts].sort(
 		(a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
 	);

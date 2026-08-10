@@ -1,17 +1,13 @@
 import { error } from '@sveltejs/kit';
-import type { EntryGenerator, PageServerLoad } from './$types';
-import { getPostBySlug, posts } from '$lib/server/data';
-import { locales } from '$lib/schemas/common';
+import type { PageServerLoad } from './$types';
+import { getPostBySlug } from '$lib/server/data';
 import { renderMarkdown } from '$lib/utils/markdown';
 import { articleJsonLd, breadcrumbJsonLd, buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
 import { publicRuntime } from '$lib/vercel/public-runtime';
 
-export const prerender = true;
+export const prerender = false;
 export const config = publicRuntime;
-
-export const entries: EntryGenerator = () =>
-	locales.flatMap((lang) => posts.map((p) => ({ lang, slug: p.slug })));
 
 export const load: PageServerLoad = async ({ params, parent, url }) => {
 	const { lang } = await parent();

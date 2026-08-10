@@ -34,16 +34,15 @@ Set `SESSION_SECRET` in production (see `.env.example`).
 
 ### Rendering & runtime
 
-| Route                                   | Rendering       | Runtime    | Why                                  |
-| --------------------------------------- | --------------- | ---------- | ------------------------------------ |
-| `/[lang]` home                          | SSG             | Edge       | Static marketing HTML, low TTFB      |
-| `/[lang]/blog`, `/[lang]/blog/[slug]`   | SSG             | Edge       | Content is deterministic from mocks  |
-| `/[lang]/search`                        | SSR             | Edge       | Query-driven; URL is source of truth |
-| `/[lang]/login`, `/[lang]/dashboard/**` | SSR             | Node.js 22 | Cookie session + mutable item store  |
-| `/api/og/[slug]`                        | Prerendered PNG | Node.js 22 | Satori + sharp at build time         |
-| `/api/beacon`                           | SSR             | Node.js 22 | RUM / error sink                     |
+| Route                                   | Rendering       | Runtime    | Why                                    |
+| --------------------------------------- | --------------- | ---------- | -------------------------------------- |
+| `/[lang]` home, blog                    | SSR             | Edge       | Live session in shared header (Logout) |
+| `/[lang]/search`                        | SSR             | Edge       | Query-driven; URL is source of truth   |
+| `/[lang]/login`, `/[lang]/dashboard/**` | SSR             | Node.js 22 | Cookie session + mutable item store    |
+| `/api/og/[slug]`                        | Prerendered PNG | Node.js 22 | Satori + sharp at build time           |
+| `/api/beacon`                           | SSR             | Node.js 22 | RUM / error sink                       |
 
-“ISR” in this codebase maps to **prerendered public pages** plus `invalidateAll()` after dashboard writes (no Next-style revalidation API).
+“ISR” in this codebase maps to **Edge SSR for marketing pages** (so auth chrome is request-aware) plus `invalidateAll()` after dashboard writes (no Next-style revalidation API).
 
 ### Blog pagination
 
@@ -53,7 +52,7 @@ Page-based pagination (6 posts/page). With only 20 posts, infinite scroll adds c
 
 - Zod schemas in `src/lib/schemas` validate mocks on load.
 - Campaign table filter/sort/pagination runs **server-side** in `src/lib/server/items/query.ts`.
-- Status edits use a form action with optimistic UI + rollback; `forceFail` checkbox injects failures for E2E.
+- Status edits use a form action with optimistic UI + rollback on real failures; items live in an in-memory store (resets on cold start).
 
 ### Design system
 
