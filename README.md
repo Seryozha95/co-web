@@ -74,6 +74,8 @@ Set `PUBLIC_SENTRY_DSN` (and optionally `SENTRY_AUTH_TOKEN` for source maps) in 
 
 GitHub Actions runs: lint → typecheck → unit → build → Playwright (incl. axe) → Lighthouse CI → size-limit.
 
+Lighthouse CI uses mobile throttling. Accessibility / Best Practices / SEO / CLS fail the build below 0.95 (CLS ≤ 0.1). Public Performance fails below 0.7 with LCP ≤ 4s (cold CI + simulated Moto G Power). Dashboard Performance/LCP are warn-only. Brief ideals (perf ≥ 0.95, LCP &lt; 2s) are not treated as hard CI gates on `vite preview`.
+
 ## Conscious cuts
 
 - No service worker / offline shell
@@ -91,7 +93,7 @@ Configured for **Vercel** via `@sveltejs/adapter-vercel`.
 npx vercel
 ```
 
-Live URL: not deployed yet (local-only; deploy with `npx vercel` when ready — do not force-push).
+Live URL: [https://co-web-dun.vercel.app](https://co-web-dun.vercel.app) (Vercel production).
 
 ## Time spent
 

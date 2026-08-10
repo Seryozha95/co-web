@@ -24,6 +24,7 @@ vite.config.ts.timestamp-*
 # Playwright
 test-results
 playwright-report
+# Keep committed visual baselines (*-snapshots/); ignore local-only dumps
 e2e/__snapshots__/
 !.gitkeep
 
@@ -32,3 +33,4 @@ e2e/__snapshots__/
 
 # Sentry Config File
 .env.sentry-build-plugin
+.env*
