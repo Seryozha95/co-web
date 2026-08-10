@@ -91,7 +91,7 @@ Configured for **Vercel** via `@sveltejs/adapter-vercel`.
 npx vercel
 ```
 
-Live URL: not deployed yet (local-only; deploy with `npx vercel` when ready — do not force-push).
+Live URL: [https://co-web-dun.vercel.app](https://co-web-dun.vercel.app) (Vercel production).
 
 ## Time spent
 
