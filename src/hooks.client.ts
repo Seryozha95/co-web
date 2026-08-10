@@ -8,4 +8,7 @@ if (isSentryEnabled(sentryPublicConfig.dsn)) {
 	});
 }
 
+// Expose for `$lib/client/sentry-stub` without importing the SDK into Edge SSR graphs.
+(window as unknown as { __demoSentry?: typeof Sentry }).__demoSentry = Sentry;
+
 export const handleError = Sentry.handleErrorWithSentry();

@@ -9,7 +9,10 @@ export default defineConfig({
 		sentrySvelteKit({
 			org: 'seryozha95',
 			project: 'javascript-sveltekit',
-			adapter: 'vercel'
+			adapter: 'vercel',
+			// Auto-wrapping injects `@sentry/sveltekit` into every `+page.server`,
+			// which Vercel Edge cannot bundle/deploy. Node routes init Sentry manually.
+			autoInstrument: false
 		}),
 		tailwindcss(),
 		sveltekit({
@@ -17,15 +20,7 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
-			experimental: {
-				instrumentation: {
-					server: true
-				},
-				tracing: {
-					server: true
-				}
-			}
+			adapter: adapter()
 		})
 	],
 	test: {

@@ -1,9 +1,7 @@
 /**
- * Public routes run on Vercel Edge. `@sentry/sveltekit` is not Edge-compatible
- * (esbuild cannot resolve `$app/stores` when bundling it), so it is externalized
- * and only initialized on Node runtimes via dynamic import.
+ * Public routes on Vercel Edge. Do not import `@sentry/sveltekit` from any module
+ * reachable by these routes — Vercel Edge rejects that package at deploy time.
  */
 export const publicRuntime = {
-	runtime: 'edge' as const,
-	external: ['@sentry/sveltekit']
+	runtime: 'edge' as const
 };

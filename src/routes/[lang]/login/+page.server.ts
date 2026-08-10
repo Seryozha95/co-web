@@ -2,11 +2,14 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { LoginSchema } from '$lib/schemas/user';
 import { authenticate, setSessionCookie } from '$lib/server/auth';
+import { ensureServerSentry } from '$lib/server/sentry-init';
 import { buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
 
 export const prerender = false;
 export const config = { runtime: 'nodejs22.x' };
+
+ensureServerSentry();
 
 export const load: PageServerLoad = async ({ locals, params, url, parent }) => {
 	const { lang } = await parent();
