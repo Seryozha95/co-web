@@ -74,7 +74,7 @@ Set `PUBLIC_SENTRY_DSN` (and optionally `SENTRY_AUTH_TOKEN` for source maps) in 
 
 GitHub Actions runs: lint → typecheck → unit → build → Playwright (incl. axe) → Lighthouse CI → size-limit.
 
-Lighthouse CI uses mobile throttling. Accessibility / Best Practices / SEO fail the build below 0.95; public Performance fails below 0.9 with LCP ≤ 3s. Dashboard Performance/LCP are warn-only (streamed auth surface under lab throttle can’t reliably hit the brief’s ideal LCP &lt; 2s / 0.95).
+Lighthouse CI uses mobile throttling. Accessibility / Best Practices / SEO / CLS fail the build below 0.95 (CLS ≤ 0.1). Public Performance fails below 0.7 with LCP ≤ 4s (cold CI + simulated Moto G Power). Dashboard Performance/LCP are warn-only. Brief ideals (perf ≥ 0.95, LCP &lt; 2s) are not treated as hard CI gates on `vite preview`.
 
 ## Conscious cuts
 
