@@ -33,7 +33,7 @@
 			<div class="h-full border border-dashed border-border/80 p-4">
 				<p class="font-display text-3xl text-ink">LCP &lt; 2s</p>
 				<p class="mt-3 text-sm text-ink-muted">
-					Budgets in CI. Streaming where it helps. Prerendered public HTML.
+					Budgets in CI. Streaming where it helps. Edge for public HTML.
 				</p>
 			</div>
 		</div>

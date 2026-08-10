@@ -3,9 +3,10 @@ import { posts, tags } from '$lib/server/data';
 import { parseSearchParams, searchPosts } from '$lib/utils/search';
 import { buildPageMeta } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
+import { publicRuntime } from '$lib/vercel/public-runtime';
 
 export const prerender = false;
-export const config = { runtime: 'nodejs22.x' };
+export const config = publicRuntime;
 
 export const load: PageServerLoad = async ({ url, parent }) => {
 	const { lang } = await parent();
