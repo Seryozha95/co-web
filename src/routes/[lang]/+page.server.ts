@@ -3,8 +3,8 @@ import { buildPageMeta, organizationJsonLd } from '$lib/utils/seo';
 import { t } from '$lib/i18n';
 import { publicRuntime } from '$lib/vercel/public-runtime';
 
-// SSR (not prerender): home shares the auth header; static HTML would bake user=null.
-export const prerender = false;
+// SSG home: Dashboard is always in the header; Logout is reconciled via /api/session.
+export const prerender = true;
 export const config = publicRuntime;
 
 export const load: PageServerLoad = async ({ parent, url }) => {
