@@ -10,16 +10,13 @@ import { t } from '$lib/i18n';
 export const prerender = false;
 export const config = { runtime: 'nodejs22.x' };
 
-function delay(ms: number) {
-	return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export const load: PageServerLoad = async ({ url, parent, locals }) => {
 	const { lang } = await parent();
 	const query = parseItemsQueryFromUrl(url);
 	const metaResult = queryItems(query);
 
-	const items = delay(120).then(() => {
+	// Stream rows as a promise (skeleton first) without an artificial delay that inflates LCP.
+	const items = Promise.resolve().then(() => {
 		// Re-query so streamed payload reflects latest in-memory edits.
 		return queryItems(query);
 	});
