@@ -4,7 +4,6 @@
 	import type { SessionUser } from '$lib/schemas/user';
 	import { t } from '$lib/i18n';
 	import ThemeToggle from '$lib/components/ui/ThemeToggle.svelte';
-	import Button from '$lib/components/ui/Button.svelte';
 
 	type Props = {
 		lang: Locale;
@@ -70,7 +69,9 @@
 			<a class="text-ink no-underline hover:text-accent" href={`/${lang}/search`}
 				>{t(lang, 'nav.search')}</a
 			>
-			<Button href={`/${lang}/dashboard`} variant="secondary">{t(lang, 'nav.dashboard')}</Button>
+			<a class="text-ink no-underline hover:text-accent" href={`/${lang}/dashboard`}
+				>{t(lang, 'nav.dashboard')}</a
+			>
 			{#if user}
 				<form method="POST" action={`/${lang}/logout`}>
 					<button type="submit" class="text-ink hover:text-accent">{t(lang, 'nav.logout')}</button>
