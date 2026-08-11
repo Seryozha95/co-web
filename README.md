@@ -67,7 +67,7 @@ Semantic CSS variables (`--surface`, `--accent`, …) with light/dark themes. Pr
 
 GitHub Actions runs: lint → typecheck → unit → build → Playwright (incl. axe) → Lighthouse CI → size-limit.
 
-Lighthouse CI uses mobile throttling (3 runs). Performance / Accessibility / Best Practices / SEO must be ≥ 0.95; CLS ≤ 0.1. LCP ≤ 2s on home + blog; dashboard items ≤ 2.5s (streamed table + auth chrome). Fonts are self-hosted (`font-display: optional`); marketing routes set `csr = false`.
+Lighthouse CI uses mobile throttling (3 runs). Performance / Accessibility / Best Practices / SEO must be ≥ 0.95; CLS ≤ 0.1. LCP ≤ 2s on home + blog; dashboard items ≤ 2.5s (streamed table + auth chrome). Fonts are self-hosted (`font-display: optional`). Marketing keeps CSR so the shared header theme toggle hydrates; a tiny `app.html` boot script only sets `data-theme` before paint to avoid FOUC.
 
 ## Conscious cuts
 
