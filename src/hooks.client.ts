@@ -2,12 +2,16 @@ import type { HandleClientError } from '@sveltejs/kit';
 import { isSentryEnabled, sentryPublicConfig } from './lib/config/sentry';
 import type { DemoSentry } from './lib/client/sentry-global';
 
+const fallbackHandleError: HandleClientError = (input) => {
+	console.error(input.error);
+	return { message: 'Something went wrong' };
+};
+
 let sentryHandleError: HandleClientError | undefined;
 
 export const handleError: HandleClientError = (input) => {
 	if (sentryHandleError) return sentryHandleError(input);
-	console.error(input.error);
-	return { message: 'Something went wrong' };
+	return fallbackHandleError(input);
 };
 
 function bootSentry() {
@@ -20,7 +24,8 @@ function bootSentry() {
 		});
 		// Expose for `$lib/client/sentry-stub` without a static SDK import in the entry graph.
 		window.__demoSentry = Sentry as unknown as DemoSentry;
-		sentryHandleError = Sentry.handleErrorWithSentry();
+		// Pass a HandleClientError so Sentry's generic resolves to client, not server|client.
+		sentryHandleError = Sentry.handleErrorWithSentry(fallbackHandleError);
 	});
 }
 
