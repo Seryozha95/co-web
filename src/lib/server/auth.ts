@@ -1,7 +1,10 @@
 import { env } from '$env/dynamic/private';
 import type { Cookies } from '@sveltejs/kit';
+import { USER_ROLE, type UserRole } from '$lib/schemas/common';
 import type { SessionUser, User } from '$lib/schemas/user';
 import { getUserByEmail } from '$lib/server/data';
+
+const rolesCanEditItems: ReadonlySet<UserRole> = new Set([USER_ROLE.Admin, USER_ROLE.Editor]);
 
 const COOKIE_NAME = 'demo_session';
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
@@ -121,7 +124,7 @@ export function authenticate(email: string, password: string): User | null {
 }
 
 export function canEditItems(user: SessionUser | null): boolean {
-	return user?.role === 'admin' || user?.role === 'editor';
+	return user != null && rolesCanEditItems.has(user.role);
 }
 
 export { COOKIE_NAME };

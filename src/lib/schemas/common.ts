@@ -19,6 +19,13 @@ export const itemChannels = ['email', 'sms', 'web', 'social', 'push'] as const;
 export const ItemChannelSchema = z.enum(itemChannels);
 export type ItemChannel = z.infer<typeof ItemChannelSchema>;
 
-export const userRoles = ['admin', 'editor', 'viewer'] as const;
+/** Named role values (prefer these over string literals). */
+export const USER_ROLE = {
+	Admin: 'admin',
+	Editor: 'editor',
+	Viewer: 'viewer'
+} as const;
+
+export const userRoles = [USER_ROLE.Admin, USER_ROLE.Editor, USER_ROLE.Viewer] as const;
 export const UserRoleSchema = z.enum(userRoles);
-export type UserRole = z.infer<typeof UserRoleSchema>;
+export type UserRole = (typeof userRoles)[number];
