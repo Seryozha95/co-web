@@ -1,25 +1,26 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
+	import { THEME, resolveTheme, type Theme } from '$lib/theme';
+
 	type Props = {
 		label: string;
 	};
 
 	let { label }: Props = $props();
-	let theme = $state<'light' | 'dark'>('light');
+	let theme = $state<Theme>(THEME.Light);
 
 	$effect(() => {
-		const stored = localStorage.getItem('theme');
-		const preferred =
-			stored === 'dark' || stored === 'light'
-				? stored
-				: window.matchMedia('(prefers-color-scheme: dark)').matches
-					? 'dark'
-					: 'light';
-		theme = preferred;
-		document.documentElement.dataset.theme = preferred;
+		if (!browser) return;
+		const next = resolveTheme(
+			localStorage.getItem('theme'),
+			window.matchMedia('(prefers-color-scheme: dark)').matches
+		);
+		theme = next;
+		document.documentElement.dataset.theme = next;
 	});
 
 	function toggle() {
-		theme = theme === 'dark' ? 'light' : 'dark';
+		theme = theme === THEME.Dark ? THEME.Light : THEME.Dark;
 		document.documentElement.dataset.theme = theme;
 		localStorage.setItem('theme', theme);
 	}
@@ -30,6 +31,7 @@
 	class="rounded-md border border-border bg-surface-elevated px-2.5 py-1.5 text-xs font-semibold text-ink"
 	onclick={toggle}
 	aria-label={label}
+	aria-pressed={theme === THEME.Dark}
 >
-	{theme === 'dark' ? '☀' : '☾'}
+	{theme === THEME.Dark ? '☀' : '☾'}
 </button>
